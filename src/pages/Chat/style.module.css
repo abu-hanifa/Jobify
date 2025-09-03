@@ -86,7 +86,7 @@
 }
 
 .myMessage {
-  background: #71ef92;
+  background: #4A73581A;
   padding: 8px;
   border-radius: 5px;
   align-self: flex-end;
@@ -98,7 +98,7 @@
 }
 
 .otherMessage {
-  background: #f1f1f1;
+  background: #00000005;
   padding: 8px;
   border-radius: 5px;
   margin-top: 10px;

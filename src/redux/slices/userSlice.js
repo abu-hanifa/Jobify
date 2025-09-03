@@ -31,7 +31,7 @@ export const fetchUsers = createAsyncThunk(
     }
 );
 
-export const getUser = createAsyncThunk("users/getUsers", async (userID, thunkAPI) => {
+export const getUser = createAsyncThunk("users/getUsers", async (_, thunkAPI) => {
     const accessToken = thunkAPI.getState().user.accessToken;
 
     try{

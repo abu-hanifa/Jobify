@@ -60,6 +60,16 @@ export default function Chat() {
     dispatch(fetchUsers());
   }, [dispatch]);
 
+  useEffect(() => {
+    if (receiverId) {
+      axios.post(
+        "https://jobify.api-coreinno.ru/api/chat/read",
+        { senderId: receiverId }, // sender для нас = другой участник
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+    }
+  }, [receiverId]);
+
   const deleteMessage = async (createdAt) => {
     try {
       await axios.delete("https://jobify.api-coreinno.ru/api/chat/delete", {
@@ -194,6 +204,22 @@ export default function Chat() {
           return;
         }
 
+        if (data.type === "read") {
+          const { senderId: originalSender, receiverId: reader } = data;
+
+          setMessages((prev) => {
+            const msgs = prev[reader] || [];
+            return {
+              ...prev,
+              [reader]: msgs.map((msg) =>
+                msg.senderId === originalSender ? { ...msg, read: true } : msg
+              ),
+            };
+          });
+
+          return;
+        }
+
         if (data.type === "edit") {
           const targetId =
             data.senderId === senderId ? data.receiverId : data.senderId;
@@ -241,7 +267,12 @@ export default function Chat() {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-      setMessages(receiverId,  response.data.messages.sort((a, b) => new Date(a.time) - new Date(b.time)));
+      setMessages(
+        receiverId,
+        response.data.messages.sort(
+          (a, b) => new Date(a.time) - new Date(b.time)
+        )
+      );
     } catch (error) {
       console.error("Ошибка загрузки чата:", error);
     }
@@ -370,6 +401,11 @@ export default function Chat() {
               )}
               <div className={styles.timestamp}>
                 {msg.time ? new Date(msg.time).toLocaleTimeString() : ""}
+                {msg.senderId === senderId && (
+                  <span style={{ marginLeft: "8px" }}>
+                    {msg.read ? "✔✔" : "✔"}
+                  </span>
+                )}
               </div>
               {openMenu === index && (
                 <div
